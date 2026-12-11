@@ -1,10 +1,14 @@
 import {
   Column,
   Entity,
+  OneToMany,
   OneToOne,
   PrimaryColumn,
   type Relation,
 } from "typeorm";
+import { BlogLikes } from "./blog-likes.entity.js";
+import { Blogs } from "./blogs.entity.js";
+import { Comment } from "./comment.entity.js";
 import { Profile } from "./profile.entity.js";
 
 @Entity()
@@ -24,6 +28,15 @@ export class Users {
   })
   hashedPassword: string;
 
-  @OneToOne(() => Profile, (profile) => profile.user)
+  @OneToOne(() => Profile, (profile) => profile.user, { cascade: true })
   profile: Relation<Profile>;
+
+  @OneToMany(() => Blogs, (blog) => blog.user)
+  blogs: Relation<Blogs[]>;
+
+  @OneToMany(() => Comment, (comment) => comment.user)
+  comments: Relation<Comment[]>;
+
+  @OneToMany(() => BlogLikes, (blogLike) => blogLike.user)
+  blogLikes: Relation<BlogLikes[]>;
 }
