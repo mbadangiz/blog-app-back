@@ -22,10 +22,7 @@ export class Users {
   @Column({ type: "varchar", length: 60, unique: true })
   email: string;
 
-  @Column({
-    type: "varchar",
-    length: 150,
-  })
+  @Column({ type: "varchar" })
   hashedPassword: string;
 
   @OneToOne(() => Profile, (profile) => profile.user, { cascade: true })

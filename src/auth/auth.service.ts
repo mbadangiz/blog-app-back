@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { InjectRepository } from "@nestjs/typeorm";
+import { isEmail } from "class-validator";
 import { Repository } from "typeorm";
 import { Users } from "../database/entities/user.entity.js";
 import type { LoginDto, RegisterDto } from "./dto/auth.dto.js";
@@ -23,7 +24,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<AuthTokenResponse> {
+  async register(dto: RegisterDto): Promise<void> {
     const existingUser = await this.usersRepository.findOne({
       where: [{ email: dto.email }, { username: dto.username }],
     });
@@ -39,14 +40,15 @@ export class AuthService {
       hashedPassword,
     });
 
-    const savedUser = await this.usersRepository.save(user);
-    return this.signToken(savedUser.id);
+    await this.usersRepository.save(user);
   }
 
   async login(dto: LoginDto): Promise<AuthTokenResponse> {
-    const user = await this.usersRepository.findOne({
-      where: { email: dto.email },
-    });
+    const where = isEmail(dto.usernameOrEmail)
+      ? { email: dto.usernameOrEmail }
+      : { username: dto.usernameOrEmail };
+
+    const user = await this.usersRepository.findOne({ where });
 
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
