@@ -3,7 +3,7 @@ import {
   Entity,
   OneToMany,
   OneToOne,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   type Relation,
 } from "typeorm";
 import { BlogLikes } from "./blog-likes.entity.js";
@@ -13,7 +13,7 @@ import { Profile } from "./profile.entity.js";
 
 @Entity()
 export class Users {
-  @PrimaryColumn({ type: "int" })
+  @PrimaryGeneratedColumn()
   id: number;
 
   @Column({ type: "varchar", length: 30, unique: true })
