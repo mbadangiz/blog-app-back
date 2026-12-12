@@ -1,10 +1,12 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
   Unique,
+  UpdateDateColumn,
   type Relation,
 } from "typeorm";
 import { Blogs } from "./blogs.entity.js";
@@ -33,4 +35,10 @@ export class BlogCategories {
   })
   @JoinColumn({ name: "categoryId" })
   category: Relation<Category>;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

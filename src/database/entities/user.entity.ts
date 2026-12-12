@@ -1,9 +1,11 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
   type Relation,
 } from "typeorm";
 import { BlogLikes } from "./blog-likes.entity.js";
@@ -36,4 +38,10 @@ export class Users {
 
   @OneToMany(() => BlogLikes, (blogLike) => blogLike.user)
   blogLikes: Relation<BlogLikes[]>;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

@@ -17,6 +17,7 @@ const SAMPLE_FEEDBACK = {
   subject: "Suggestion for dark mode",
   message: "It would be great to have a dark mode toggle in the blog.",
   createdAt: "2026-12-12T10:30:00.000Z",
+  updatedAt: "2026-12-12T10:30:00.000Z",
 };
 
 @ApiTags("Feedback")
@@ -33,7 +34,7 @@ export class FeedbackController {
     description: "Feedback submitted successfully",
     schema: {
       example: {
-        data: SAMPLE_FEEDBACK,
+        data: null,
         code: 201,
         message: "Success",
         success: true,
@@ -51,7 +52,7 @@ export class FeedbackController {
       },
     },
   })
-  create(@Body() dto: CreateFeedbackDto): Promise<Feedback> {
+  create(@Body() dto: CreateFeedbackDto): Promise<void> {
     return this.feedbackService.create(dto);
   }
 

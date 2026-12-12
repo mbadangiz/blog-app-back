@@ -1,9 +1,11 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
   type Relation,
 } from "typeorm";
 import { Blogs } from "./blogs.entity.js";
@@ -30,4 +32,10 @@ export class Comment {
   @ManyToOne(() => Users, (user) => user.comments, { onDelete: "CASCADE" })
   @JoinColumn({ name: "userId" })
   user: Relation<Users>;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

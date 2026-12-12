@@ -11,7 +11,7 @@ export class FeedbackService {
     private readonly feedbackRepository: Repository<Feedback>,
   ) {}
 
-  async create(dto: CreateFeedbackDto): Promise<Feedback> {
+  async create(dto: CreateFeedbackDto): Promise<void> {
     const feedback = this.feedbackRepository.create({
       fullName: dto.fullName,
       email: dto.email,
@@ -19,7 +19,7 @@ export class FeedbackService {
       message: dto.message,
     });
 
-    return this.feedbackRepository.save(feedback);
+    await this.feedbackRepository.save(feedback);
   }
 
   async findAll(): Promise<Feedback[]> {

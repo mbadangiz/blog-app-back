@@ -43,7 +43,7 @@ describe("FeedbackService", () => {
 
       expect(repository.create).toHaveBeenCalledWith(dto);
       expect(repository.save).toHaveBeenCalledWith(saved);
-      expect(result).toEqual(saved);
+      expect(result).toBeUndefined();
     });
   });
 
