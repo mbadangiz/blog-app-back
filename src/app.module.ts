@@ -9,6 +9,7 @@ import { CommonModule } from "./common/common.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { FeedbackModule } from "./feedback/feedback.module.js";
 import { SeedModule } from "./seed/seed.module.js";
+import { SettingsModule } from "./settings/settings.module.js";
 import { UploadModule } from "./upload/upload.module.js";
 
 @Module({
@@ -23,6 +24,7 @@ import { UploadModule } from "./upload/upload.module.js";
     CategoryModule,
     FeedbackModule,
     SeedModule,
+    SettingsModule,
     UploadModule,
   ],
   controllers: [AppController],
