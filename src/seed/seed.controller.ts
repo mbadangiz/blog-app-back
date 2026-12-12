@@ -10,15 +10,18 @@ export class SeedController {
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: "Seed initial categories",
-    description: "Idempotently seeds initial blog categories into the database.",
+    summary: "Seed initial categories and 24 blogs",
+    description:
+      "Idempotently seeds initial categories, sample authors, and 24 blog posts into the database.",
   })
   @ApiOkResponse({
-    description: "Categories seeded successfully",
+    description: "Database seeded successfully",
     schema: {
       example: {
         data: {
           categoriesCreated: 8,
+          authorsCreated: 2,
+          blogsCreated: 24,
         },
         code: 200,
         message: "Success",
