@@ -38,6 +38,7 @@ export class AuthService {
       username: dto.username,
       email: dto.email,
       hashedPassword,
+      profile: {},
     });
 
     await this.usersRepository.save(user);

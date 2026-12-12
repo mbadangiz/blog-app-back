@@ -6,8 +6,12 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import type { PaginatedResult } from "../common/interfaces/api-response.interface.js";
-import { type BlogListItem, BlogsService } from "./blogs.service.js";
-import { GetBlogsQueryDto } from "./dto/blogs.dto.js";
+import {
+  type BlogListItem,
+  BlogsService,
+  type TopAuthorItem,
+} from "./blogs.service.js";
+import { GetBlogsQueryDto, GetTopAuthorsQueryDto } from "./dto/blogs.dto.js";
 
 @ApiTags("Blogs")
 @Controller("blogs")
@@ -71,5 +75,48 @@ export class BlogsController {
     @Query() query: GetBlogsQueryDto,
   ): Promise<PaginatedResult<BlogListItem>> {
     return this.blogsService.findAll(query);
+  }
+
+  @Get("top-authors")
+  @ApiOperation({
+    summary: "Get top authors by blog count",
+    description:
+      "Returns the authors with the most published blogs, limited by the count query parameter.",
+  })
+  @ApiOkResponse({
+    description: "Top authors retrieved successfully",
+    schema: {
+      example: {
+        data: [
+          {
+            id: 1,
+            username: "sara",
+            name: "سارا احمدی",
+            bio: "نویسنده توسعه فردی",
+            avatar: "http://localhost:3000/uploads/avatar.jpg",
+            blogCount: 24,
+          },
+        ],
+        code: 200,
+        message: "Success",
+        success: true,
+      },
+    },
+  })
+  @ApiBadRequestResponse({
+    description: "Invalid count parameter",
+    schema: {
+      example: {
+        data: null,
+        code: 400,
+        message: "count must not be less than 1",
+        success: false,
+      },
+    },
+  })
+  getTopAuthors(
+    @Query() query: GetTopAuthorsQueryDto,
+  ): Promise<TopAuthorItem[]> {
+    return this.blogsService.getTopAuthors(query);
   }
 }

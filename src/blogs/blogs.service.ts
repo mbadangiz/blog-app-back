@@ -3,7 +3,30 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import type { PaginatedResult } from "../common/interfaces/api-response.interface.js";
 import { Blogs } from "../database/entities/blogs.entity.js";
-import { BlogSortBy, type GetBlogsQueryDto } from "./dto/blogs.dto.js";
+import {
+  BlogSortBy,
+  type GetBlogsQueryDto,
+  type GetTopAuthorsQueryDto,
+} from "./dto/blogs.dto.js";
+
+export interface TopAuthorItem {
+  id: number;
+  username: string;
+  name: string;
+  bio: string | null;
+  avatar: string | null;
+  blogCount: number;
+}
+
+interface TopAuthorRawRow {
+  id: number;
+  username: string;
+  fname: string | null;
+  lname: string | null;
+  bio: string | null;
+  avatar: string | null;
+  blogCount: string;
+}
 
 export interface BlogListItem {
   id: string;
@@ -134,5 +157,39 @@ export class BlogsService {
         totalData,
       },
     };
+  }
+
+  async getTopAuthors(query: GetTopAuthorsQueryDto): Promise<TopAuthorItem[]> {
+    const limit = query.count ?? 4;
+
+    const rows = await this.blogsRepository
+      .createQueryBuilder("blog")
+      .innerJoin("blog.user", "user")
+      .leftJoin("user.profile", "profile")
+      .select("user.id", "id")
+      .addSelect("user.username", "username")
+      .addSelect("profile.fname", "fname")
+      .addSelect("profile.lname", "lname")
+      .addSelect("profile.bio", "bio")
+      .addSelect("profile.avatar", "avatar")
+      .addSelect("COUNT(blog.id)", "blogCount")
+      .groupBy("user.id")
+      .addGroupBy("profile.userId")
+      .orderBy('"blogCount"', "DESC")
+      .addOrderBy("user.id", "ASC")
+      .limit(limit)
+      .getRawMany<TopAuthorRawRow>();
+
+    return rows.map((row) => {
+      const fullName = [row.fname, row.lname].filter(Boolean).join(" ").trim();
+      return {
+        id: Number(row.id),
+        username: row.username,
+        name: fullName || row.username,
+        bio: row.bio ?? null,
+        avatar: row.avatar ?? null,
+        blogCount: Number(row.blogCount),
+      };
+    });
   }
 }

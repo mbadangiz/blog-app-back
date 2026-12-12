@@ -69,3 +69,19 @@ export class GetBlogsQueryDto {
   @Min(1)
   categoryId?: number;
 }
+
+export class GetTopAuthorsQueryDto {
+  @ApiPropertyOptional({
+    example: 4,
+    description: "Maximum number of top authors to return (1 to 50)",
+    default: 4,
+    minimum: 1,
+    maximum: 50,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  count?: number = 4;
+}

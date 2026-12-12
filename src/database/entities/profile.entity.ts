@@ -31,6 +31,9 @@ export class Profile {
   @Column({ type: "varchar", length: 400, nullable: true })
   bio: string;
 
+  @Column({ type: "varchar", length: 255, nullable: true })
+  avatar: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

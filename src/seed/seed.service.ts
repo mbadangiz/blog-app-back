@@ -4,11 +4,13 @@ import { hashPassword } from "../auth/password.util.js";
 import { BlogCategories } from "../database/entities/blog-categories.entity.js";
 import { Blogs } from "../database/entities/blogs.entity.js";
 import { Category } from "../database/entities/category.entity.js";
+import { Profile } from "../database/entities/profile.entity.js";
 import { Users } from "../database/entities/user.entity.js";
 
 export interface SeedResult {
   categoriesCreated: number;
   authorsCreated: number;
+  profilesUpserted: number;
   blogsCreated: number;
 }
 
@@ -279,6 +281,7 @@ const SEED_BLOGS: BlogSeedItem[] = [
 
 export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> {
   const userRepo = dataSource.getRepository(Users);
+  const profileRepo = dataSource.getRepository(Profile);
   const categoryRepo = dataSource.getRepository(Category);
   const blogRepo = dataSource.getRepository(Blogs);
   const blogCategoryRepo = dataSource.getRepository(BlogCategories);
@@ -286,6 +289,7 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
   const result: SeedResult = {
     categoriesCreated: 0,
     authorsCreated: 0,
+    profilesUpserted: 0,
     blogsCreated: 0,
   };
 
@@ -300,11 +304,31 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
     categoriesMap.set(name, category);
   }
 
-  // 2. Ensure Authors exist (required by Blogs.userId foreign key)
+  // 2. Ensure Authors exist (required by Blogs.userId foreign key) and seed Profiles
   const defaultPasswordHash = await hashPassword("Password123!");
   const authorsData = [
-    { username: "alice" as const, email: "alice@example.com" },
-    { username: "bob" as const, email: "bob@example.com" },
+    {
+      username: "alice" as const,
+      email: "alice@example.com",
+      profile: {
+        fname: "آلیس",
+        lname: "جانسون",
+        website: "https://alice.dev",
+        bio: "مهندس بک‌اند و نویسنده تخصصی NestJS و PostgreSQL",
+        avatar: "https://i.pravatar.cc/300?u=alice",
+      },
+    },
+    {
+      username: "bob" as const,
+      email: "bob@example.com",
+      profile: {
+        fname: "باب",
+        lname: "اسمیت",
+        website: "https://bobsmith.io",
+        bio: "طراح محصول و توسعه‌دهنده فرانت‌اند",
+        avatar: "https://i.pravatar.cc/300?u=bob",
+      },
+    },
   ];
 
   const authorsMap = new Map<"alice" | "bob", Users>();
@@ -321,6 +345,53 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
       result.authorsCreated += 1;
     }
     authorsMap.set(author.username, user);
+
+    const existingProfile = await profileRepo.findOne({
+      where: { userId: user.id },
+    });
+    if (!existingProfile) {
+      await profileRepo.save(
+        profileRepo.create({
+          userId: user.id,
+          ...author.profile,
+        }),
+      );
+      result.profilesUpserted += 1;
+    } else if (!existingProfile.avatar || !existingProfile.fname) {
+      profileRepo.merge(existingProfile, author.profile);
+      await profileRepo.save(existingProfile);
+      result.profilesUpserted += 1;
+    }
+  }
+
+  // Ensure mbadangiz profile is populated if that user exists
+  const mbadangizUser = await userRepo.findOne({
+    where: { username: "mbadangiz" },
+  });
+  if (mbadangizUser) {
+    const mbadangizProfileData = {
+      fname: "مهدی",
+      lname: "بدانگیز",
+      website: "https://github.com/mbadangiz",
+      bio: "توسعه‌دهنده فول‌استک و علاقه‌مند به معماری نرم‌افزار",
+      avatar: "https://i.pravatar.cc/300?u=mbadangiz",
+    };
+    const existingProfile = await profileRepo.findOne({
+      where: { userId: mbadangizUser.id },
+    });
+    if (!existingProfile) {
+      await profileRepo.save(
+        profileRepo.create({
+          userId: mbadangizUser.id,
+          ...mbadangizProfileData,
+        }),
+      );
+      result.profilesUpserted += 1;
+    } else if (!existingProfile.avatar || !existingProfile.fname) {
+      profileRepo.merge(existingProfile, mbadangizProfileData);
+      await profileRepo.save(existingProfile);
+      result.profilesUpserted += 1;
+    }
   }
 
   // 3. Seed 24 Blog Posts
