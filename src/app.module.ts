@@ -4,6 +4,7 @@ import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { AuthModule } from "./auth/auth.module.js";
+import { BlogsModule } from "./blogs/blogs.module.js";
 import { CategoryModule } from "./category/category.module.js";
 import { AllExceptionsFilter } from "./common/filters/http-exception.filter.js";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor.js";
@@ -19,6 +20,7 @@ import { UploadModule } from "./upload/upload.module.js";
     }),
     DatabaseModule,
     AuthModule,
+    BlogsModule,
     CategoryModule,
     FeedbackModule,
     SeedModule,
