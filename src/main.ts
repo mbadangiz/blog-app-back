@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { apiReference } from "@scalar/nestjs-api-reference";
@@ -19,9 +20,17 @@ async function bootstrap() {
     apiReference({
       content: document,
       hideModels: true,
+      persistAuth: true,
+      authentication: {
+        preferredSecurityScheme: "bearer",
+      },
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
+
+  const logger = new Logger("Bootstrap");
+  logger.log(`API Docs available at: http://localhost:${port}/docs`);
 }
 await bootstrap();
