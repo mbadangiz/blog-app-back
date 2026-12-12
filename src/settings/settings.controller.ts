@@ -16,12 +16,10 @@ import {
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
-import type { SiteSettings } from "../database/entities/site-settings.entity.js";
 import { UpsertSiteSettingsDto } from "./dto/settings.dto.js";
-import { SettingsService } from "./settings.service.js";
+import { type SiteSettings, SettingsService } from "./settings.service.js";
 
-const SAMPLE_SETTINGS = {
-  id: 1,
+const SAMPLE_SETTINGS: SiteSettings = {
   siteName: "واژه",
   description: "واژه، جایی برای خواندن و دیده‌شدن.",
   email: "hello@vajeh.example",
@@ -31,7 +29,6 @@ const SAMPLE_SETTINGS = {
   linkedinUrl: "https://linkedin.com/company/vajeh",
   telegramUrl: "https://t.me/vajeh",
   copyrightText: "با واژه، هر روز یک نگاه تازه. © ۱۴۰۵ واژه",
-  createdAt: "2026-12-12T10:30:00.000Z",
   updatedAt: "2026-12-12T10:30:00.000Z",
 };
 
@@ -44,7 +41,7 @@ export class SettingsController {
   @ApiOperation({
     summary: "Get site settings",
     description:
-      "Returns the current site settings (brand info, contact details, social links, and copyright).",
+      "Returns the current site settings from cache (backed by local JSON storage).",
   })
   @ApiOkResponse({
     description: "Site settings retrieved successfully",
@@ -66,9 +63,9 @@ export class SettingsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: "Create or update site settings",
+    summary: "Save site settings",
     description:
-      "Saves the site settings (creates on first call, updates existing record on subsequent calls).",
+      "Saves the site settings into cache and local JSON storage without using the database.",
   })
   @ApiOkResponse({
     description: "Site settings saved successfully",
