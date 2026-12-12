@@ -10,6 +10,7 @@ import { ResponseInterceptor } from "./common/interceptors/response.interceptor.
 import { DatabaseModule } from "./database/database.module.js";
 import { FeedbackModule } from "./feedback/feedback.module.js";
 import { SeedModule } from "./seed/seed.module.js";
+import { UploadModule } from "./upload/upload.module.js";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { SeedModule } from "./seed/seed.module.js";
     CategoryModule,
     FeedbackModule,
     SeedModule,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [
