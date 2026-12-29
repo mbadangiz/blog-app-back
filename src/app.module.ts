@@ -12,6 +12,7 @@ import { FeedbackModule } from "./feedback/feedback.module.js";
 import { SeedModule } from "./seed/seed.module.js";
 import { SettingsModule } from "./settings/settings.module.js";
 import { UploadModule } from "./upload/upload.module.js";
+import { UsersModule } from "./users/users.module.js";
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { UploadModule } from "./upload/upload.module.js";
     SeedModule,
     SettingsModule,
     UploadModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

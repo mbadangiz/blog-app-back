@@ -9,7 +9,7 @@ import type { PaginatedResult } from "../common/interfaces/api-response.interfac
 import { BlogFavorites } from "../database/entities/blog-favorites.entity.js";
 import { BlogLikes } from "../database/entities/blog-likes.entity.js";
 import { BlogRatings } from "../database/entities/blog-ratings.entity.js";
-import { Blogs } from "../database/entities/blogs.entity.js";
+import { Blogs, BlogStatus } from "../database/entities/blogs.entity.js";
 import { Users } from "../database/entities/user.entity.js";
 import {
   BlogSortBy,
@@ -137,7 +137,8 @@ export class BlogsService {
       .leftJoin("blogCategory.category", "category")
       .addSelect(["blogCategory.id", "category.id", "category.name"])
       .leftJoin("blog.user", "user")
-      .addSelect(["user.id", "user.username"]);
+      .addSelect(["user.id", "user.username"])
+      .where("blog.status = :status", { status: BlogStatus.PUBLISHED });
 
     if (query.search) {
       qb.andWhere("blog.title ILIKE :search", {

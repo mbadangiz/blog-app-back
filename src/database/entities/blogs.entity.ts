@@ -16,6 +16,10 @@ import { BlogRatings } from "./blog-ratings.entity.js";
 import { Comment } from "./comment.entity.js";
 import { Users } from "./user.entity.js";
 
+export enum BlogStatus {
+  PUBLISHED = "published",
+  DRAFT = "draft",
+}
 
 @Entity()
 export class Blogs {
@@ -56,6 +60,8 @@ export class Blogs {
   @Column({ type: "boolean", default: false })
   isCurrentUserLiked: boolean;
 
+  @Column({ type: "varchar", length: 20, default: BlogStatus.PUBLISHED })
+  status: BlogStatus;
 
   @OneToMany(() => BlogCategories, (blogCategory) => blogCategory.blog)
   blogCategories: Relation<BlogCategories[]>;
