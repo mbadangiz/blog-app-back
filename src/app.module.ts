@@ -5,6 +5,7 @@ import { AppService } from "./app.service.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { BlogsModule } from "./blogs/blogs.module.js";
 import { CategoryModule } from "./category/category.module.js";
+import { CommentsModule } from "./comments/comments.module.js";
 import { CommonModule } from "./common/common.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { FeedbackModule } from "./feedback/feedback.module.js";
@@ -22,6 +23,7 @@ import { UploadModule } from "./upload/upload.module.js";
     AuthModule,
     BlogsModule,
     CategoryModule,
+    CommentsModule,
     FeedbackModule,
     SeedModule,
     SettingsModule,

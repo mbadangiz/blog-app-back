@@ -70,6 +70,10 @@ All responses follow a unified envelope (`{ data, code, message, success }`).
 - `PATCH /categories/:id` — Update a category *(Bearer token required)*
 - `DELETE /categories/:id` — Delete a category *(Bearer token required)*
 
+### Comments
+- `GET /blogs/:blogId/comments` — List paginated comments for a blog post (`page`, `perPage`, newest first)
+- `POST /blogs/:blogId/comments` — Create a comment on a blog post (`content`, 2–500 chars) *(Bearer token required)*
+
 ### Feedback
 - `POST /feedback` — Submit a feedback or suggestion entry
 - `GET /feedback` — List all feedback entries
