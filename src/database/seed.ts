@@ -8,12 +8,17 @@ async function seed(): Promise<void> {
     throw new Error("DATA_BASE_CONNECTION_STRING is not set");
   }
 
-  const isLocal = url.includes("localhost") || url.includes("127.0.0.1");
+  const dbSsl = process.env.DB_SSL;
+  const isLocal =
+    url.includes("localhost") ||
+    url.includes("127.0.0.1") ||
+    url.includes("sslmode=disable");
+  const useSsl = dbSsl !== undefined ? dbSsl === "true" : !isLocal;
 
   const dataSource = new DataSource({
     type: "postgres",
     url,
-    ssl: isLocal ? false : { rejectUnauthorized: false },
+    ssl: useSsl ? { rejectUnauthorized: false } : false,
     entities: [join(import.meta.dirname, "entities", "*.entity{.ts,.js}")],
     synchronize: false,
   });

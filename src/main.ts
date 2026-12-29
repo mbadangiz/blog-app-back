@@ -34,8 +34,8 @@ async function bootstrap() {
     }),
   );
 
-  const port = process.env.PORT ?? 3000;
-  await app.listen(port);
+  const port = process.env.PORT ?? 8001;
+  await app.listen(port, "0.0.0.0");
 
   const logger = new Logger("Bootstrap");
   logger.log(`API Docs available at: http://localhost:${port}/docs`);

@@ -11,14 +11,25 @@ import { join } from "node:path";
         const url = configService.getOrThrow<string>(
           "DATA_BASE_CONNECTION_STRING",
         );
-        const isLocal = url.includes("localhost") || url.includes("127.0.0.1");
+        const dbSsl = configService.get<string>("DB_SSL");
+        const isLocal =
+          url.includes("localhost") ||
+          url.includes("127.0.0.1") ||
+          url.includes("sslmode=disable");
+        const useSsl = dbSsl !== undefined ? dbSsl === "true" : !isLocal;
+
+        const dbSynchronize = configService.get<string>("DB_SYNCHRONIZE");
+        const synchronize =
+          dbSynchronize !== undefined
+            ? dbSynchronize === "true"
+            : configService.get<string>("NODE_ENV") !== "production";
 
         return {
           type: "postgres",
           url,
           autoLoadEntities: true,
-          synchronize: configService.get<string>("NODE_ENV") !== "production",
-          ssl: isLocal ? false : { rejectUnauthorized: false },
+          synchronize,
+          ssl: useSsl ? { rejectUnauthorized: false } : false,
           entities: [join(import.meta.dirname, "entities", "*.entity{.ts,.js}")],
         };
       },

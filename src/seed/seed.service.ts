@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger, type OnApplicationBootstrap } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { hashPassword } from "../auth/password.util.js";
 import { BlogCategories } from "../database/entities/blog-categories.entity.js";
@@ -25,11 +25,13 @@ const SEED_CATEGORIES = [
   "Career",
 ];
 
+type AuthorUsername = "alice" | "bob" | "sara" | "reza" | "niloofar" | "ali";
+
 interface BlogSeedItem {
   title: string;
   summary: string;
   content: string;
-  authorUsername: "alice" | "bob";
+  authorUsername: AuthorUsername;
   categories: string[];
   totalLikes: number;
   averageRates: number;
@@ -277,6 +279,146 @@ const SEED_BLOGS: BlogSeedItem[] = [
     averageRates: 3.9,
     daysAgo: 24,
   },
+  {
+    title: "Morning Routines That Boost Engineering Focus",
+    summary: "Simple habits to start your workday with clarity and momentum.",
+    content: "Planning your top three tasks before checking messages helps preserve deep focus for complex engineering problems.",
+    authorUsername: "sara",
+    categories: ["Productivity", "Career"],
+    totalLikes: 67,
+    averageRates: 4.8,
+    daysAgo: 25,
+  },
+  {
+    title: "Writing Technical Docs People Actually Read",
+    summary: "Structuring READMEs, ADRs, and runbooks for busy teammates.",
+    content: "Lead with the problem statement, include copy-pasteable examples, and keep architecture decision records concise.",
+    authorUsername: "sara",
+    categories: ["Productivity", "Technology"],
+    totalLikes: 54,
+    averageRates: 4.7,
+    daysAgo: 26,
+  },
+  {
+    title: "Avoiding Burnout in Fast-Paced Product Teams",
+    summary: "Setting healthy boundaries and sustainable delivery cadences.",
+    content: "Predictable sprint scopes, clear ownership, and regular retrospectives keep teams shipping without exhausting engineers.",
+    authorUsername: "sara",
+    categories: ["Career", "Productivity"],
+    totalLikes: 81,
+    averageRates: 4.9,
+    daysAgo: 27,
+  },
+  {
+    title: "Async Communication Playbook for Remote Teams",
+    summary: "Replacing unnecessary status meetings with crisp written updates.",
+    content: "Well-structured async proposals let distributed engineers review context deeply and respond across time zones.",
+    authorUsername: "sara",
+    categories: ["Productivity", "Career"],
+    totalLikes: 49,
+    averageRates: 4.6,
+    daysAgo: 28,
+  },
+  {
+    title: "Mentoring Junior Developers Effectively",
+    summary: "Coaching through code reviews, pairing, and guided autonomy.",
+    content: "Asking open-ended questions during code reviews teaches architectural thinking far better than rewriting code yourself.",
+    authorUsername: "sara",
+    categories: ["Career"],
+    totalLikes: 73,
+    averageRates: 4.8,
+    daysAgo: 29,
+  },
+  {
+    title: "Kubernetes Health Probes Explained",
+    summary: "Configuring liveness, readiness, and startup probes without false restarts.",
+    content: "Separating liveness from readiness prevents cascading pod restarts during temporary downstream database slowdowns.",
+    authorUsername: "reza",
+    categories: ["DevOps", "Backend"],
+    totalLikes: 64,
+    averageRates: 4.7,
+    daysAgo: 30,
+  },
+  {
+    title: "Observability with OpenTelemetry in Node.js",
+    summary: "Tracing HTTP requests, database queries, and background jobs end to end.",
+    content: "Correlating structured logs with distributed trace IDs cuts mean time to resolution during production incidents.",
+    authorUsername: "reza",
+    categories: ["DevOps", "Backend"],
+    totalLikes: 76,
+    averageRates: 4.8,
+    daysAgo: 31,
+  },
+  {
+    title: "Rate Limiting Strategies for Public APIs",
+    summary: "Token bucket, sliding window, and Redis-backed throttling patterns.",
+    content: "Protecting upstream services requires per-tenant quotas, clear Retry-After headers, and graceful degradation.",
+    authorUsername: "reza",
+    categories: ["Backend", "Technology"],
+    totalLikes: 58,
+    averageRates: 4.6,
+    daysAgo: 32,
+  },
+  {
+    title: "CI/CD Pipelines with GitHub Actions",
+    summary: "Caching dependencies, running parallel test shards, and safe deployments.",
+    content: "Splitting lint, typecheck, and test jobs into cached parallel workflows keeps feedback loops under three minutes.",
+    authorUsername: "reza",
+    categories: ["DevOps", "Technology"],
+    totalLikes: 45,
+    averageRates: 4.5,
+    daysAgo: 33,
+  },
+  {
+    title: "Evaluating RAG Pipelines Beyond Vibes",
+    summary: "Measuring retrieval recall, faithfulness, and answer relevance systematically.",
+    content: "Building a curated golden dataset of queries and expected citations turns prompt tuning into a repeatable engineering loop.",
+    authorUsername: "niloofar",
+    categories: ["AI & ML", "Technology"],
+    totalLikes: 92,
+    averageRates: 4.9,
+    daysAgo: 34,
+  },
+  {
+    title: "Vector Search Indexing with pgvector",
+    summary: "Choosing between HNSW and IVFFlat indexes in PostgreSQL.",
+    content: "Understanding recall-latency trade-offs and memory budgets lets you run semantic search directly inside Postgres.",
+    authorUsername: "niloofar",
+    categories: ["AI & ML", "Backend"],
+    totalLikes: 69,
+    averageRates: 4.7,
+    daysAgo: 35,
+  },
+  {
+    title: "Fine-Tuning Small Language Models for Classification",
+    summary: "When a focused 3B model beats a frontier API on cost and latency.",
+    content: "Cleanly labeled domain examples and quantization unlock sub-50ms inference for routing and tagging tasks.",
+    authorUsername: "niloofar",
+    categories: ["AI & ML"],
+    totalLikes: 55,
+    averageRates: 4.6,
+    daysAgo: 36,
+  },
+  {
+    title: "Modern State Management in React Applications",
+    summary: "Balancing server state caches with minimal client UI state.",
+    content: "Keeping server data in a dedicated query cache eliminates most manual synchronization bugs in frontend apps.",
+    authorUsername: "ali",
+    categories: ["Frontend", "Technology"],
+    totalLikes: 61,
+    averageRates: 4.7,
+    daysAgo: 37,
+  },
+  {
+    title: "Micro-Interactions That Improve Perceived Speed",
+    summary: "Optimistic updates, skeleton loaders, and subtle CSS transitions.",
+    content: "Thoughtful feedback within 100 milliseconds makes web interfaces feel responsive even over high-latency networks.",
+    authorUsername: "ali",
+    categories: ["Design", "Frontend"],
+    totalLikes: 47,
+    averageRates: 4.5,
+    daysAgo: 38,
+  },
 ];
 
 export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> {
@@ -329,9 +471,53 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
         avatar: "https://i.pravatar.cc/300?u=bob",
       },
     },
+    {
+      username: "sara" as const,
+      email: "sara@example.com",
+      profile: {
+        fname: "سارا",
+        lname: "احمدی",
+        website: "https://saraahmadi.dev",
+        bio: "نویسنده توسعه فردی، بهره‌وری و رهبری تیم‌های فنی",
+        avatar: "https://i.pravatar.cc/300?u=sara",
+      },
+    },
+    {
+      username: "reza" as const,
+      email: "reza@example.com",
+      profile: {
+        fname: "رضا",
+        lname: "محمدی",
+        website: "https://rezamohammadi.io",
+        bio: "معمار سیستم‌های توزیع‌شده و متخصص DevOps",
+        avatar: "https://i.pravatar.cc/300?u=reza",
+      },
+    },
+    {
+      username: "niloofar" as const,
+      email: "niloofar@example.com",
+      profile: {
+        fname: "نیلوفر",
+        lname: "کریمی",
+        website: "https://niloofar.ai",
+        bio: "پژوهشگر هوش مصنوعی و مهندس یادگیری ماشین",
+        avatar: "https://i.pravatar.cc/300?u=niloofar",
+      },
+    },
+    {
+      username: "ali" as const,
+      email: "ali@example.com",
+      profile: {
+        fname: "علی",
+        lname: "رضایی",
+        website: "https://alirezaei.dev",
+        bio: "توسعه‌دهنده فرانت‌اند و طراح رابط کاربری",
+        avatar: "https://i.pravatar.cc/300?u=ali",
+      },
+    },
   ];
 
-  const authorsMap = new Map<"alice" | "bob", Users>();
+  const authorsMap = new Map<AuthorUsername, Users>();
   for (const author of authorsData) {
     let user = await userRepo.findOne({ where: { email: author.email } });
     if (!user) {
@@ -396,8 +582,12 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
 
   // 3. Seed 24 Blog Posts
   const now = Date.now();
-  for (const item of SEED_BLOGS) {
+  for (const [index, item] of SEED_BLOGS.entries()) {
     const author = authorsMap.get(item.authorUsername)!;
+    const imageSeed = `blog-${index + 1}`;
+    const thumbnail = `https://picsum.photos/seed/${imageSeed}/600/400`;
+    const images = `https://picsum.photos/seed/${imageSeed}/1200/630`;
+
     let blog = await blogRepo.findOne({
       where: { title: item.title, userId: author.id },
     });
@@ -412,11 +602,17 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
           content: item.content,
           totalLikes: item.totalLikes,
           averageRates: item.averageRates,
+          thumbnail,
+          images,
           createdAt,
           updatedAt: createdAt,
         }),
       );
       result.blogsCreated += 1;
+    } else if (!blog.thumbnail || !blog.images) {
+      blog.thumbnail = blog.thumbnail ?? thumbnail;
+      blog.images = blog.images ?? images;
+      await blogRepo.save(blog);
     }
 
     for (const catName of item.categories) {
@@ -441,8 +637,28 @@ export async function seedDatabase(dataSource: DataSource): Promise<SeedResult> 
 }
 
 @Injectable()
-export class SeedService {
+export class SeedService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(SeedService.name);
+
   constructor(private readonly dataSource: DataSource) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    if (process.env.AUTO_SEED !== "true") {
+      return;
+    }
+
+    try {
+      const result = await seedDatabase(this.dataSource);
+      this.logger.log(
+        `Auto-seed completed: ${result.categoriesCreated} categories, ${result.authorsCreated} authors, ${result.profilesUpserted} profiles, ${result.blogsCreated} blogs created`,
+      );
+    } catch (error) {
+      this.logger.error(
+        "Auto-seed failed",
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
 
   async run(): Promise<SeedResult> {
     return seedDatabase(this.dataSource);

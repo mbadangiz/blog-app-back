@@ -4,18 +4,49 @@ services:
     container_name: blog_app_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: blog_app
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-blog_app}
     ports:
       - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d blog_app']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-blog_app}']
       interval: 5s
       timeout: 5s
       retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: blog-app-back:latest
+    container_name: blog_app_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '${PORT:-8001}:${PORT:-8001}'
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-8001}
+      USE_EMBEDDED_DB: 'false'
+      DATA_BASE_CONNECTION_STRING: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-blog_app}
+      DB_SSL: ${DB_SSL:-false}
+      # Automatically creates tables when missing (no manual migrations needed)
+      DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-true}
+      # Automatically seeds sample categories, authors, and blogs (idempotent)
+      AUTO_SEED: ${AUTO_SEED:-true}
+      JWT_SECRET: ${JWT_SECRET:-blog-app-practice-secret-change-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+    volumes:
+      # Named volumes auto-populate from image files and avoid Linux permission errors
+      - uploads_data:/app/uploads
+      - storage_data:/app/storage
+
 volumes:
   postgres_data:
+  uploads_data:
+  storage_data:
