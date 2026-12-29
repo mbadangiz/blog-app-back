@@ -8,7 +8,9 @@ import {
   UpdateDateColumn,
   type Relation,
 } from "typeorm";
+import { BlogFavorites } from "./blog-favorites.entity.js";
 import { BlogLikes } from "./blog-likes.entity.js";
+import { BlogRatings } from "./blog-ratings.entity.js";
 import { Blogs } from "./blogs.entity.js";
 import { Comment } from "./comment.entity.js";
 import { Profile } from "./profile.entity.js";
@@ -38,6 +40,12 @@ export class Users {
 
   @OneToMany(() => BlogLikes, (blogLike) => blogLike.user)
   blogLikes: Relation<BlogLikes[]>;
+
+  @OneToMany(() => BlogFavorites, (blogFavorite) => blogFavorite.user)
+  blogFavorites: Relation<BlogFavorites[]>;
+
+  @OneToMany(() => BlogRatings, (blogRating) => blogRating.user)
+  blogRatings: Relation<BlogRatings[]>;
 
   @CreateDateColumn()
   createdAt: Date;

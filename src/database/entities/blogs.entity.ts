@@ -10,9 +10,12 @@ import {
   type Relation,
 } from "typeorm";
 import { BlogCategories } from "./blog-categories.entity.js";
+import { BlogFavorites } from "./blog-favorites.entity.js";
 import { BlogLikes } from "./blog-likes.entity.js";
+import { BlogRatings } from "./blog-ratings.entity.js";
 import { Comment } from "./comment.entity.js";
 import { Users } from "./user.entity.js";
+
 
 @Entity()
 export class Blogs {
@@ -38,6 +41,9 @@ export class Blogs {
   @Column({ type: "int", default: 0 })
   totalLikes: number;
 
+  @Column({ type: "int", default: 0 })
+  views: number;
+
   @Column({ type: "float", default: 0 })
   averageRates: number;
 
@@ -50,6 +56,7 @@ export class Blogs {
   @Column({ type: "boolean", default: false })
   isCurrentUserLiked: boolean;
 
+
   @OneToMany(() => BlogCategories, (blogCategory) => blogCategory.blog)
   blogCategories: Relation<BlogCategories[]>;
 
@@ -58,6 +65,12 @@ export class Blogs {
 
   @OneToMany(() => BlogLikes, (blogLike) => blogLike.blog)
   blogLikes: Relation<BlogLikes[]>;
+
+  @OneToMany(() => BlogFavorites, (blogFavorite) => blogFavorite.blog)
+  blogFavorites: Relation<BlogFavorites[]>;
+
+  @OneToMany(() => BlogRatings, (blogRating) => blogRating.blog)
+  blogRatings: Relation<BlogRatings[]>;
 
   @CreateDateColumn()
   createdAt: Date;

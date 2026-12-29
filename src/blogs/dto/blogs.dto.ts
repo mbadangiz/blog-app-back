@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform, Type } from "class-transformer";
 import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from "class-validator";
 
@@ -84,4 +84,18 @@ export class GetTopAuthorsQueryDto {
   @Min(1)
   @Max(50)
   count?: number = 4;
+}
+
+export class RateBlogDto {
+  @ApiProperty({
+    example: 5,
+    description: "Rating value from 1 to 5",
+    minimum: 1,
+    maximum: 5,
+  })
+  @Type(() => Number)
+  @IsInt({ message: "rate must be an integer number" })
+  @Min(1, { message: "rate must not be less than 1" })
+  @Max(5, { message: "rate must not be greater than 5" })
+  rate: number;
 }
