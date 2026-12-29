@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import {
@@ -21,9 +22,14 @@ import {
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
+import type { PaginatedResult } from "../common/interfaces/api-response.interface.js";
 import type { Category } from "../database/entities/category.entity.js";
 import { CategoryService } from "./category.service.js";
-import { CreateCategoryDto, UpdateCategoryDto } from "./dto/category.dto.js";
+import {
+  CreateCategoryDto,
+  GetCategoriesQueryDto,
+  UpdateCategoryDto,
+} from "./dto/category.dto.js";
 
 @ApiTags("Categories")
 @Controller("categories")
@@ -88,7 +94,8 @@ export class CategoryController {
   @Get()
   @ApiOperation({
     summary: "Get all categories",
-    description: "Returns a list of all blog categories ordered by id.",
+    description:
+      "Returns a list of all blog categories ordered by id. Pagination is disabled by default; pass paginate=true with page and perPage to enable pagination.",
   })
   @ApiOkResponse({
     description: "Categories retrieved successfully",
@@ -104,8 +111,10 @@ export class CategoryController {
       },
     },
   })
-  findAll(): Promise<Category[]> {
-    return this.categoryService.findAll();
+  findAll(
+    @Query() query: GetCategoriesQueryDto,
+  ): Promise<Category[] | PaginatedResult<Category>> {
+    return this.categoryService.findAll(query);
   }
 
   @Get(":id")
